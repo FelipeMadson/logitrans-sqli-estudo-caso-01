@@ -1,5 +1,11 @@
 # LogiTrans — estudo de caso de SQL Injection
 
+> **Aviso: uso educacional.**
+> - A rota `/vulneravel/rastreio` é vulnerável **de propósito**, para fins didáticos. Não a corrija nem a reutilize em outros projetos.
+> - Execute somente em `localhost` (`127.0.0.1`). Nunca publique este serviço.
+> - Todos os dados (cargas, usuários, e-mails e hashes) são fictícios.
+> - Nunca use `debug=True` nem `host="0.0.0.0"` neste app: isso exporia a rota vulnerável (e o depurador) à rede.
+
 Demonstração educacional do Estudo de Caso 01 do Instituto Federal de Brasília (IFB), disciplina Segurança de Aplicações, professor Eduardo Alencar.
 
 **Integrantes:** Abner Oliveira, Endryo Matos, Felipe Madison e Lorrane Medeiros.
@@ -55,6 +61,8 @@ SQLite não possui `SLEEP` nativo. A função `sleep(n)` é registrada somente n
 | `UNION SELECT` em `usuarios` | devolve login, e-mail e hash | 400, sem dados |
 | `AND sleep(1)--` | resposta atrasa ≥ 1 s | 400 imediato |
 
-Última execução local (Python 3.12, Windows): `4 passed in 1.26s`.
+Os testes `test_consultar_seguro_parametriza_payload` e `test_payload_or_retorna_tudo_na_rota_vulneravel` mostram, sem depender do regex, que a consulta parametrizada trata `' OR '1'='1` como texto e não devolve registros, enquanto a concatenação devolve todas as cargas.
+
+Última execução local (Python 3.12, Windows): `6 passed`.
 
 **Uso educacional:** execute somente localmente. A rota vulnerável existe para estudo e não deve ser publicada como serviço ou usada com dados reais.
