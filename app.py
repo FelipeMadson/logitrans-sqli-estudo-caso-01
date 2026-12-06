@@ -1,6 +1,7 @@
 import re
 import sqlite3
 import time
+from contextlib import closing
 
 from flask import Flask, jsonify, request
 
@@ -22,10 +23,17 @@ def criar_banco():
     return banco
 
 
+def consultar_seguro(banco, identificador):
+    """Consulta parametrizada: o valor nunca é concatenado ao SQL."""
+    return banco.execute(
+        'SELECT id, status, origem, destino FROM cargas WHERE id = ?', (identificador,)
+    ).fetchall()
+
+
 @app.get('/vulneravel/rastreio')
 def vulneravel():
     identificador = request.args.get('id', '')
-    with criar_banco() as banco:
+    with closing(criar_banco()) as banco:
         try:
             linhas = banco.execute("SELECT id, status, origem, destino FROM cargas WHERE id = '" + identificador + "'").fetchall()
         except sqlite3.Error:
@@ -38,10 +46,12 @@ def seguro():
     identificador = request.args.get('id', '')
     if not re.fullmatch(r'LOG[0-9]+', identificador):
         return jsonify(erro='Requisição inválida'), 400
-    with criar_banco() as banco:
-        linhas = banco.execute('SELECT id, status, origem, destino FROM cargas WHERE id = ?', (identificador,)).fetchall()
+    with closing(criar_banco()) as banco:
+        linhas = consultar_seguro(banco, identificador)
     return jsonify([dict(linha) for linha in linhas])
 
 
 if __name__ == '__main__':
+    # Nunca use debug=True nem host='0.0.0.0': a rota vulneravel e proposital (demo didatica)
+    # e so deve ser acessivel em localhost.
     app.run(host='127.0.0.1', port=5000)
