@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from app import app
+from app import app, consultar_seguro, criar_banco
 
 
 @pytest.fixture
@@ -39,3 +39,19 @@ def test_atraso(cliente):
     resposta = cliente.get('/seguro/rastreio', query_string={'id': payload})
     assert resposta.status_code == 400
     assert time.perf_counter() - inicio < 0.8
+
+
+def test_consultar_seguro_parametriza_payload():
+    banco = criar_banco()
+    try:
+        assert consultar_seguro(banco, "' OR '1'='1") == []
+        assert consultar_seguro(banco, "LOG1002' OR '1'='1") == []
+        assert [linha['id'] for linha in consultar_seguro(banco, 'LOG1001')] == ['LOG1001']
+    finally:
+        banco.close()
+
+
+def test_payload_or_retorna_tudo_na_rota_vulneravel(cliente):
+    resposta = cliente.get('/vulneravel/rastreio', query_string={'id': "' OR '1'='1"})
+    assert resposta.status_code == 200
+    assert len(resposta.get_json()) == 2
